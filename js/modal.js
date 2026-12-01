@@ -5,39 +5,26 @@ class Modal {
         this.game = game; // Referencia al juego
     }
 
-    // Función para pausar el juego
-    pause() {
+    // Ocultar el menú
+    ocultar() {
+        document.getElementById('contenedor-menu').style.display = "none";
+    }
 
-        if (this.game.paused) {
-            this.game.paused = false; // Indica que el juego está pausado
-            document.getElementById('contenedor-menu').style.display = "none";
+    obtenerRecord() {
+        return this.game.guardado.obtenerRecord(this.game.nivelInicio);
+    }
 
-            this.game.timer = false;
-            this.game.timeoutMoveDown();
-
-
-            this.game.audio.play();
-        } else {
-            this.game.paused = true;
-            document.getElementById('contenedor-menu').style.display = "flex";
-
-            this.game.audio.pause();
-        }
+    mostrarRecord() {
+        document.getElementById('record-punts').textContent = this.obtenerRecord().toLocaleString('es-ES', { useGrouping: 'always' });
     }
 
     // Función para registrar la puntuación del jugador
     registrar_puntuacion() {
 
-        const recordActual = JSON.parse(localStorage.getItem('puntuacion'))?.puntos || 0;
-        
-        if (this.game.puntos > recordActual) {
-            localStorage.setItem('puntuacion', JSON.stringify({ puntos: this.game.puntos }));
+        this.game.guardado.registrarRecord(this.game.nivelInicio, this.game.puntos);
 
-            document.getElementById('record-punts').innerHTML = this.game.puntos;
-        }
-
+        this.mostrarRecord();
     }
-
 
     updateModalContent(estado) {
         const contenedor = document.getElementById('contenedor-menu');
@@ -47,31 +34,30 @@ class Modal {
         const m = contenedor.querySelector('#menu-mensaje');
         const b = contenedor.querySelector('#start');
 
+        document.getElementById('ajuste-nivel').style.display = estado === 'pausa' ? 'none' : '';
+
         const config = {
             inicio: {
                 titulo: "Tetris",
                 mensaje: 'Presiona "Comenzar Juego"',
-                boton: ["inline", "Comenzar Juego", false]
+                boton: "Comenzar Juego"
             },
             pausa: {
                 titulo: "Pausado",
-                mensaje: "Presiona 'P' para reanudar",
-                boton: ["none", "", true]
+                mensaje: "Presiona 'P' o el botón para reanudar",
+                boton: "Reanudar"
             },
             fin: {
                 titulo: "Fin de partida",
                 mensaje: `Puntuación final: ${this.game.puntos}`,
-                boton: ["none", "", true]
+                boton: "Jugar de nuevo"
             }
         }
 
         const { titulo, mensaje, boton } = config[estado];
         t.textContent = titulo;
         m.textContent = mensaje;
-        b.style.display = boton[0];
-
-        if (boton[1]) b.textContent = boton[1];
-        b.disabled = boton[2];
+        b.textContent = boton;
     }
 }
 
