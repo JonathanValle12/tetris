@@ -7,37 +7,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tetris</title>
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
 </head>
 
 <body>
 
     <header>
-        <h1>Tetris</h1>
+        <h1 aria-label="Tetris"><span>T</span><span>E</span><span>T</span><span>R</span><span>I</span><span>S</span>
+        </h1>
     </header>
 
     <div class="contenedor">
         <main>
 
             <!-- Controles -->
-            <section class="controles">
-                <h2>Controles</h2>
-                <div class="teclas-direccion">
-                    <div class="fila-01">
-                        <kbd aria-label="Flecha arriba">↑</kbd>
+            <section class="controles panel">
+                <div class="bloque grande">
+                    <h2>Controles</h2>
+                    <div class="teclas-direccion">
+                        <div class="fila-01">
+                            <kbd data-accion="rotar" role="button" aria-label="Flecha arriba">↑</kbd>
+                        </div>
+                        <div class="fila-02">
+                            <kbd data-accion="izquierda" role="button" aria-label="Flecha izquierda">←</kbd>
+                            <kbd data-accion="abajo" role="button" aria-label="Flecha abajo">↓</kbd>
+                            <kbd data-accion="derecha" role="button" aria-label="Flecha derecha">→</kbd>
+                        </div>
                     </div>
-                    <div class="fila-02">
-                        <kbd aria-label="Flecha izquierda">←</kbd>
-                        <kbd aria-label="Flecha abajo">↓</kbd>
-                        <kbd aria-label="Flecha derecha">→</kbd>
+
+                    <div class="tecla-accion" data-accion="soltar" role="button">
+                        <kbd aria-label="Tecla espacio">Espacio</kbd>
                     </div>
                 </div>
 
-                <div class="tecla-accion">
-                    <kbd aria-label="Tecla espacio">Espacio</kbd>
+                <div class="bloque atajos">
+                    <p>También con <strong>W A S D</strong></p>
+
+                    <div class="sonido-atajo" id="silenciar" data-accion="silencio" role="button"
+                        aria-label="Silenciar o activar el sonido">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 9v6h4l5 4V5L8 9H4z" />
+                            <path class="ondas" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+                            <path class="cruz" d="M16.5 9.5l5 5M21.5 9.5l-5 5" />
+                        </svg>
+                        <span>Sonido</span>
+                        <kbd>M</kbd>
+                    </div>
                 </div>
 
-                <p>Presiona <kbd id="pausar">P</kbd> para pausar el juego.</p>
+                <div class="bloque botones">
+                    <button class="boton" id="boton-pausa" data-accion="pausa" aria-keyshortcuts="P"><span>Pausar</span><small>tecla P</small></button>
+                    <button class="boton principal" id="reiniciar">Reiniciar</button>
+                </div>
             </section>
 
             <!-- Juego -->
@@ -48,45 +68,75 @@
                     <h2 id="menu-titulo">Tetris</h2>
                     <p id="menu-mensaje">Presiona "Comenzar Juego"</p>
                     <button id="start">Comenzar Juego</button>
+
+                    <div class="ajustes">
+                        <button type="button" class="ajuste-sonido" id="boton-sonido">Sonido: sí</button>
+
+                        <div class="ajuste-nivel" id="ajuste-nivel">
+                            <span>Empezar en</span>
+                            <div class="opciones">
+                                <button type="button" data-inicio="1">Normal</button>
+                                <button type="button" data-inicio="4">Rápido</button>
+                                <button type="button" data-inicio="7">Experto</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             <!-- Estadistica -->
-            <section class="game-info-panel">
-                <div class="pieza-siguiente">
+            <section class="game-info-panel panel">
+                <div class="bloque">
                     <h2>Siguiente Pieza</h2>
-                    <div class="contenedor-pieza" id="contenedorPieza"></div>
-                </div>
-                <div class="puntuacion">
-                    <h2>Puntuacion</h2>
-                    <span class="puntos-actual" id="puntuacion">0</span>
-
-                    <p>Mejor Puntuacion: <span class="score" id="record-punts"></span></p>
+                    <div class="visor-pieza">
+                        <div class="contenedor-pieza" id="contenedorPieza"></div>
+                    </div>
                 </div>
 
-                <button id="reiniciar">Reiniciar</button>
+                <div class="bloque">
+                    <div class="par">
+                        <div>
+                            <span class="etiqueta">Puntuacion</span>
+                            <span class="valor" id="puntuacion">0</span>
+                        </div>
+                        <div class="mejor">
+                            <span class="etiqueta">Mejor</span>
+                            <span class="valor" id="record-punts">0</span>
+                        </div>
+                    </div>
+                    <div class="barra record"><i id="barra-record"></i></div>
+                    <div class="barra-texto">
+                        <span id="texto-record-izq">Hacia tu récord</span>
+                        <span id="texto-record">0 %</span>
+                    </div>
+                </div>
+
+                <div class="bloque grande">
+                    <div class="trio">
+                        <div>
+                            <span class="etiqueta">Nivel</span>
+                            <span class="valor nivel" id="nivel">1</span>
+                        </div>
+                        <div>
+                            <span class="etiqueta">Filas</span>
+                            <span class="valor filas" id="lineas">0</span>
+                        </div>
+                        <div>
+                            <span class="etiqueta">Faltan</span>
+                            <span class="valor" id="faltan">10</span>
+                        </div>
+                    </div>
+                    <div class="barra"><i id="barra-nivel"></i></div>
+                    <div class="barra-texto">
+                        <span>Siguiente nivel</span>
+                        <span id="texto-nivel">0 / 10</span>
+                    </div>
+                </div>
             </section>
         </main>
     </div>
 
     <script type="module" src="js/game.js"></script>
-
-    <script>
-        const grid = [
-            [0, 0, 0, 0],
-            [0, 1, 1, 0],
-            [0, 1, 1, 0],
-            [0, 0, 0, 0],
-        ];
-
-        const contenedor = document.getElementById("contenedorPieza");
-
-        grid.flat().forEach(value => {
-            const div = document.createElement("div");
-            div.className = "cell" + (value ? " active" : "");
-            contenedor.appendChild(div);
-        });
-    </script>
 </body>
 
 </html>

@@ -4,233 +4,847 @@
     box-sizing: border-box;
 }
 
-body {
-    background-color: #030712;
-    color: #fff;
+/* Botones de la pantalla (se pueden pulsar con el dedo) */
+[data-accion] {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
 }
 
+body {
+    background: radial-gradient(900px 500px at 50% 0, #0c1630, #030712 70%) no-repeat #030712;
+    color: #fff;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+}
+
+/* Título con una letra de cada color de pieza */
 h1 {
     text-align: center;
-    font-size: 5rem;
-    margin-top: 50px;
+    font-size: 3.2rem;
+    letter-spacing: 0.1em;
+    margin-top: 28px;
+
+    span:nth-child(1) { color: #ef4444; }
+    span:nth-child(2) { color: #f97316; }
+    span:nth-child(3) { color: #eab308; }
+    span:nth-child(4) { color: #22c55e; }
+    span:nth-child(5) { color: #06b6d4; }
+    span:nth-child(6) { color: #a855f7; }
 }
 
 .contenedor {
     width: 100%;
-    max-width: 1080px;
-    margin: 20px auto;
+    max-width: 1160px;
+    margin: 20px auto 40px;
 
     main {
-        display: flex;
-        justify-content: space-between;
+        display: grid;
+        grid-template-columns: 300px 1fr 300px;
+        gap: 26px;
+        align-items: stretch;
         margin: 0 20px;
-        gap: 20px;
+    }
+}
 
-        section {
-            width: 100%;
-            padding: 5px 10px;
-            text-align: center;
-            background-color: #111827;
+/* ---------- Paneles laterales (misma altura que el tablero) ---------- */
+.panel {
+    display: flex;
+    flex-direction: column;
+    background-color: #111827;
+    border: 1px solid #1F2937;
+    border-radius: 18px;
+    overflow: hidden;
+    text-align: center;
 
-            h2 {
-                font-size: 2rem;
-                margin-top: 20px;
-            }
+    .bloque {
+        padding: 22px 24px;
+        border-bottom: 1px solid #1F2937;
+
+        &:last-child {
+            border-bottom: none;
         }
 
-        /* Controles */
-        .controles {
-            .teclas-direccion {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                margin-top: 1.5rem;
-                gap: 0.5rem;
+        /* El bloque grande ocupa el espacio que sobra */
+        &.grande {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    }
 
-                .fila-01,
-                .fila-02 {
-                    display: flex;
-                    gap: 0.5rem;
+    h2 {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #9CA3AF;
+        margin-bottom: 14px;
+    }
+}
 
-                    kbd {
-                        background-color: #1F2937;
-                        padding: 0.8rem 1rem;
-                        border-radius: 0.5rem;
-                        font-size: 1.3rem;
-                        border: 1px solid #313131;
+/* ---------- Controles (izquierda) ---------- */
+.controles {
+    .teclas-direccion {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
 
-                        cursor: pointer;
+        .fila-01,
+        .fila-02 {
+            display: flex;
+            gap: 6px;
+        }
+    }
 
-                        &:hover {
-                            background-color: #374151;
-                            color: #000;
-                        }
-                    }
-                }
+    /* Todas las teclas tienen el mismo aspecto */
+    kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: inherit;
+        color: #e5e7eb;
+        font-weight: 700;
+        background: linear-gradient(#273449, #1F2937);
+        border: 1px solid #3a4658;
+        border-bottom-width: 3px;
+        border-radius: 12px;
+        transition: transform 0.08s, background 0.08s, box-shadow 0.08s;
+
+        @media (hover: hover) {
+            &[data-accion]:hover {
+                border-color: #556377;
+            }
+        }
+    }
+
+    .teclas-direccion kbd {
+        width: 54px;
+        height: 54px;
+        font-size: 1.3rem;
+    }
+
+    .tecla-accion {
+        margin-top: 14px;
+
+        kbd {
+            width: 100%;
+            height: 48px;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+    }
+
+    /* Chapita con borde: la M del sonido */
+    .sonido-atajo kbd {
+        width: 22px;
+        height: 22px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #9CA3AF;
+        background: transparent;
+        border: 1px solid #374151;
+        border-radius: 6px;
+    }
+
+    /* Tecla (o botón) que se está pulsando */
+    kbd.activa,
+    .tecla-accion.activa kbd,
+    .boton.activa {
+        background: linear-gradient(#3b82f6, #2563eb);
+        border-color: #60a5fa;
+        color: #fff;
+        transform: translateY(2px);
+        border-bottom-width: 1px;
+        box-shadow: 0 0 18px rgba(59, 130, 246, 0.7);
+    }
+
+    .atajos {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 0.8rem;
+        color: #9CA3AF;
+
+        strong {
+            color: #e5e7eb;
+            letter-spacing: 0.14em;
+        }
+
+        /* Línea de sonido: icono, texto y la tecla M. Se pone gris/roja según esté activo o no */
+        .sonido-atajo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: color 0.15s;
+
+            svg {
+                width: 20px;
+                height: 20px;
+                fill: none;
+                stroke: currentColor;
+                stroke-width: 1.8;
+                stroke-linecap: round;
+                stroke-linejoin: round;
             }
 
-            .tecla-accion {
-                background-color: #1F2937;
-                border: 1px solid #313131;
-                padding: 0.7rem;
-                border-radius: 0.5rem;
-                font-size: 1.2rem;
-                font-weight: bold;
-                margin: 1rem 0;
-                cursor: pointer;
+            .cruz {
+                display: none;
+            }
 
+            @media (hover: hover) {
                 &:hover {
-                    background-color: #374151;
-                    color: #000;
+                    color: #e5e7eb;
                 }
             }
 
-            p {
-                color: #747B7F;
-                font-size: 0.9rem;
+            &.activa {
+                color: #e5e7eb;
 
                 kbd {
                     color: #fff;
-                    font-size: 1.2rem;
-                    font-weight: bold;
+                    background: rgba(59, 130, 246, 0.35);
+                    border-color: #60a5fa;
+                }
+            }
+
+            /* Silenciado: el icono pasa a rojo suave y con una cruz en lugar de las ondas */
+            &.silenciado {
+                svg {
+                    color: #f87171;
+                }
+
+                .ondas {
+                    display: none;
+                }
+
+                .cruz {
+                    display: block;
                 }
             }
         }
+    }
 
-        .game-info-panel {
+    .botones {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
 
-            .pieza-siguiente,
-            .puntuacion {
-                margin-bottom: 20px;
+    .boton {
+        height: 46px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        font-family: inherit;
+        color: #fff;
+        background-color: #1F2937;
+        border: 1px solid #374151;
+        cursor: pointer;
+        transition: transform 0.08s, background 0.08s, box-shadow 0.08s;
 
-                span {
-                    font-size: 2rem;
-                    font-weight: bold;
-                }
+        @media (hover: hover) {
+            &:hover {
+                background-color: #2b384b;
             }
+        }
 
-            .contenedor-pieza {
-                display: grid;
-                grid-template-columns: repeat(4, 16px);
-                grid-template-rows: repeat(4, 16px);
-                gap: 3px;
-                justify-content: center;
-                padding: 10px;
-                margin-top: 10px;
+        /* Botón Pausar: el nombre y debajo, en pequeño, la tecla */
+        &#boton-pausa {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.25;
+        }
 
-                .cell {
-                    width: 20px;
-                    height: 20px;
-                    background-color: #111827;
-                    border: 1px solid #333;
+        small {
+            font-size: 0.65rem;
+            font-weight: 500;
+            color: #9CA3AF;
+            transition: color 0.08s;
+        }
 
-                    &.active {
-                        background-color: #9CA3AF;
-                    }
-                }
-            }
+        /* Al pulsarlo (fondo azul) el texto pequeño se aclara */
+        &.activa small {
+            color: rgba(255, 255, 255, 0.75);
+        }
 
-            .puntuacion {
-                margin-top: 35px;
+        &.principal {
+            background: linear-gradient(#3b82f6, #2563eb);
+            border-color: #2563eb;
 
-                .puntos-actual {
-                    display: inline-block;
-                    width: 100%;
-                    padding: 15px 0;
-                    background-color: #030712;
-                    margin-top: 15px;
-                }
-
-                p {
-                    margin-top: 25px;
-                    color: #d1d5db;
-
-                    span {
-                        font-size: 20px;
-                        color: #fff;
-                    }
-                }
-            }
-
-            button {
-                display: none;
-                width: 100%;
-                color: #fff;
-                background-color: #374151;
-                padding: 15px 0;
-                border: none;
-                border-radius: 5px;
-                font-size: 1rem;
-                cursor: pointer;
-                margin-top: 150px;
-
+            @media (hover: hover) {
                 &:hover {
-                    background-color: #4c5563;
+                    background: linear-gradient(#4b8ff7, #2f6df0);
                 }
-
-                &:nth-of-type(2) {
-                    opacity: 0.5;
-                    cursor: auto;
-                }
-            }
-        }
-
-        .canvas {
-            position: relative;
-
-            canvas {
-                border: 1px solid #374151;
-            }
-
-            .contenedor-menu {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-
-                background-color: #111827;
-                width: 100%;
-                height: 100%;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-
-                line-height: 40px;
-
-                opacity: 0.95;
-
-                h2 {
-                    width: 100%;
-                    font-size: 35px;
-                    text-transform: uppercase;
-                }
-
-                button {
-                    background-color: #374151;
-                    color: #fff;
-                    border: none;
-                    width: 60%;
-                    height: 50px;
-                    border-radius: 5px;
-                    font-weight: bold;
-                    font-size: 16px;
-                    cursor: pointer;
-                    margin-top: 15px;
-
-                    &:hover {
-                        background-color: #4c5563;
-                    }
-                }
-
             }
         }
     }
 }
 
+/* ---------- Tablero (centro) ---------- */
+.canvas {
+    position: relative;
+    justify-self: center;
+    align-self: start;
 
-@media screen and (max-width: 860px) {
-    .contenedor main {
+    canvas {
+        display: block;
+        border: 1px solid #374151;
+        border-radius: 10px;
+        box-shadow: 0 20px 60px -24px rgba(59, 130, 246, 0.45);
+    }
+
+    .contenedor-menu {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(17, 24, 39, 0.95);
+        border-radius: 10px;
+        display: flex;
         flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        line-height: 40px;
+
+        h2 {
+            width: 100%;
+            font-size: 2rem;
+            text-transform: uppercase;
+        }
+
+        p {
+            color: #9CA3AF;
+            padding: 0 20px;
+            line-height: 1.5;
+        }
+
+        button {
+            background: linear-gradient(#3b82f6, #2563eb);
+            color: #fff;
+            border: none;
+            width: 60%;
+            height: 50px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 15px;
+
+            &:hover {
+                filter: brightness(1.1);
+            }
+        }
+    }
+}
+
+/* ---------- Información (derecha) ---------- */
+.game-info-panel {
+    .etiqueta {
+        display: block;
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #9CA3AF;
+    }
+
+    .valor {
+        display: block;
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-top: 4px;
+        line-height: 1.1;
+
+        &.nivel {
+            color: #3b82f6;
+        }
+
+        &.filas {
+            color: #22c55e;
+        }
+    }
+
+    /* Recuadro de la pieza siguiente, con un brillo del color de la pieza */
+    .visor-pieza {
+        height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        border: 1px solid #2a2547;
+        background:
+            radial-gradient(circle at 50% 55%,
+                color-mix(in srgb, var(--pieza, #9CA3AF) 24%, transparent),
+                transparent 65%),
+            #0b1220;
+    }
+
+    .contenedor-pieza {
+        display: grid;
+        gap: 2px;
+        filter: drop-shadow(0 0 14px color-mix(in srgb, var(--pieza, #9CA3AF) 60%, transparent));
+
+        .cell {
+            width: 34px;
+            height: 34px;
+            border-radius: 4px;
+
+            &.active {
+                /* Relieve igual que los bloques del tablero */
+                box-shadow: inset 4px 4px 0 rgba(255, 255, 255, 0.35), inset -4px -4px 0 rgba(0, 0, 0, 0.25);
+            }
+        }
+    }
+
+    /* Puntuación y mejor puntuación en una fila */
+    .par {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+
+        > div + div {
+            border-left: 1px solid #1F2937;
+        }
+
+        .mejor .valor {
+            color: #eab308;
+        }
+
+        .mejor .etiqueta {
+            color: #eab308;
+        }
+    }
+
+    /* Nivel, filas y filas que faltan */
+    .trio {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+
+        > div + div {
+            border-left: 1px solid #1F2937;
+        }
+    }
+
+    .barra {
+        height: 8px;
+        border-radius: 8px;
+        background-color: #0b1220;
+        overflow: hidden;
+        margin-top: 20px;
+
+        i {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #3b82f6, #06b6d4);
+            transition: width 0.3s;
+        }
+
+        &.record {
+            height: 6px;
+            margin-top: 18px;
+
+            i {
+                background: linear-gradient(90deg, #eab308, #f59e0b);
+            }
+        }
+    }
+
+    .barra-texto {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: #6B7280;
+        margin-top: 8px;
+    }
+}
+
+/* ---------- Móvil y tablet ----------
+   Todo cabe en una sola pantalla, sin scroll:
+   datos arriba, tablero en medio (ocupa el espacio que sobra) y controles abajo */
+@media screen and (max-width: 940px) {
+    html,
+    body {
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+    }
+
+    body {
+        display: flex;
+        flex-direction: column;
+        height: 100dvh;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+        margin: 8px 0 0;
+    }
+
+    .contenedor {
+        flex: 1;
+        min-height: 0;
+        margin: 8px auto 10px;
+        max-width: 520px;
+
+        main {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            height: 100%;
+            margin: 0 12px;
+        }
+
+        .game-info-panel { order: 1; }
+        .canvas { order: 2; }
+        .controles { order: 3; }
+    }
+
+    /* Tablero: ocupa todo el alto libre y mantiene su proporción */
+    .canvas {
+        min-height: 0;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+
+        canvas {
+            height: 100%;
+            width: auto;
+            max-width: 100%;
+            aspect-ratio: 1 / 2;
+        }
+
+        .contenedor-menu {
+            left: 50%;
+            right: auto;
+            width: auto;
+            aspect-ratio: 1 / 2;
+            height: 100%;
+            transform: translateX(-50%);
+            inset: 0 auto 0 50%;
+
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    }
+
+    /* ----- Datos: una franja fina arriba ----- */
+    .game-info-panel {
+        display: grid;
+        grid-template-columns: 78px 1fr;
+        grid-template-rows: auto auto;
+        border-radius: 14px;
+
+        .bloque {
+            padding: 8px 12px;
+            border: none;
+        }
+
+        /* Pieza siguiente */
+        .bloque:nth-child(1) {
+            grid-row: 1 / 3;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+
+            h2 {
+                display: none;
+            }
+
+            .visor-pieza {
+                width: 100%;
+                height: 100%;
+                min-height: 60px;
+            }
+
+            .contenedor-pieza {
+                gap: 1px;
+
+                .cell {
+                    width: 14px;
+                    height: 14px;
+                    border-radius: 2px;
+
+                    &.active {
+                        box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.25);
+                    }
+                }
+            }
+        }
+
+        .bloque:nth-child(2),
+        .bloque:nth-child(3) {
+            border-left: 1px solid #1F2937;
+            padding: 6px 12px;
+        }
+
+        .bloque:nth-child(2) {
+            border-bottom: 1px solid #1F2937;
+        }
+
+        .bloque:nth-child(3) {
+            flex: none;
+            display: block;
+        }
+
+        .valor {
+            font-size: 1.15rem;
+            margin-top: 2px;
+        }
+
+        .etiqueta {
+            font-size: 0.6rem;
+        }
+
+        /* Se quitan las barras y "Faltan" para ganar espacio */
+        .barra,
+        .barra-texto,
+        .trio > div:nth-child(3) {
+            display: none;
+        }
+
+        .trio {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    /* ----- Controles: mando abajo ----- */
+    .controles {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        align-items: center;
+        gap: 8px 14px;
+        padding: 10px 14px;
+        border-radius: 18px;
+
+        .bloque {
+            padding: 0;
+            border: none;
+        }
+
+        .bloque.grande {
+            display: contents;
+        }
+
+        h2,
+        .atajos {
+            display: none;
+        }
+
+        .teclas-direccion {
+            grid-column: 1;
+            grid-row: 1 / 3;
+            gap: 6px;
+
+            kbd {
+                width: 58px;
+                height: 58px;
+                font-size: 1.5rem;
+            }
+        }
+
+        .tecla-accion {
+            grid-column: 2;
+            grid-row: 1;
+            margin: 0;
+
+            kbd {
+                height: 64px;
+            }
+        }
+
+        .botones {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        .boton {
+            height: 42px;
+            font-size: 0.8rem;
+
+            small {
+                display: none;
+            }
+        }
+    }
+}
+
+/* Móviles estrechos: teclas y botones un poco más pequeños */
+@media screen and (max-width: 380px) {
+    .controles {
+        gap: 8px 10px;
+        padding: 10px;
+
+        .teclas-direccion kbd {
+            width: 50px;
+            height: 50px;
+        }
+
+        .boton {
+            font-size: 0.72rem;
+            padding: 0 4px;
+        }
+    }
+}
+
+/* Pantallas muy bajitas: se quita el título */
+@media screen and (max-width: 940px) and (max-height: 700px) {
+    h1 {
+        display: none;
+    }
+}
+
+/* Móvil en horizontal: controles | tablero | datos */
+@media screen and (max-height: 520px) and (orientation: landscape) {
+    h1 {
+        display: none;
+    }
+
+    .contenedor {
+        max-width: none;
+        margin: 8px 10px;
+
+        main {
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr);
+            margin: 0;
+        }
+
+        .controles { order: 1; grid-template-columns: auto; justify-content: center; }
+        .canvas { order: 2; }
+        .game-info-panel { order: 3; }
+    }
+
+    .controles {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+
+        .teclas-direccion { grid-column: 1; grid-row: 1; }
+        .tecla-accion { grid-column: 1; grid-row: 2; }
+        .botones { grid-column: 1; grid-row: 3; }
+
+        .teclas-direccion kbd {
+            width: 46px;
+            height: 46px;
+        }
+
+        .tecla-accion kbd {
+            height: 44px;
+        }
+    }
+
+    .game-info-panel {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        align-content: center;
+
+        .bloque:nth-child(1) { grid-row: auto; }
+        .bloque:nth-child(2),
+        .bloque:nth-child(3) { border-left: none; }
+    }
+}
+
+/* ---------- Ajustes dentro del menú (sonido y nivel de inicio) ---------- */
+.canvas .contenedor-menu .ajustes {
+    width: 80%;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid #1F2937;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    line-height: 1.2;
+
+    button {
+        margin: 0;
+        height: 34px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #d1d5db;
+        background: #1F2937;
+        border: 1px solid #374151;
+    }
+
+    .ajuste-sonido {
+        width: 100%;
+
+        &.apagado {
+            color: #9CA3AF;
+            border-style: dashed;
+        }
+    }
+
+    .ajuste-nivel {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.7rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #9CA3AF;
+    }
+
+    .opciones {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+
+        button {
+            width: 100%;
+            padding: 0 2px;
+            font-size: 0.72rem;
+
+            &.elegido {
+                color: #fff;
+                background: linear-gradient(#3b82f6, #2563eb);
+                border-color: #60a5fa;
+            }
+        }
+    }
+
+    @media (hover: hover) {
+        button:hover {
+            filter: brightness(1.15);
+        }
+    }
+}
+
+/* En móvil el menú es estrecho: ajustes más compactos */
+@media screen and (max-width: 940px) {
+    .canvas .contenedor-menu .ajustes {
+        width: 88%;
+        margin-top: 10px;
+        padding-top: 10px;
+        gap: 8px;
+
+        button {
+            height: 30px;
+            font-size: 0.7rem;
+        }
+
+        .ajuste-nivel {
+            gap: 5px;
+            font-size: 0.6rem;
+        }
+
+        .opciones button {
+            font-size: 0.62rem;
+        }
     }
 }
